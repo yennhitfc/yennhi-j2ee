@@ -1,37 +1,44 @@
 package com.yndemo.demo.service;
 
 import com.yndemo.demo.model.Book;
-import com.yndemo.demo.service.BookService;
+import org.springframework.stereotype.Service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
-
-
-import org.springframework.stereotype.Service;
+import java.util.Optional;
 
 @Service
 public class BookService {
+
     private List<Book> books = new ArrayList<>();
+    private Long nextId = 1L;
+
     public List<Book> getAllBooks() {
         return books;
     }
-    public Book getBookById(int id) {
-        return books.stream().filter(book -> book.getId() == id).findFirst().orElse(null);
-    }
+
     public void addBook(Book book) {
+        book.setId(nextId++);
         books.add(book);
     }
 
-    public void updateBook(int id, Book updatedBook) {
-        books.stream().filter(book->book.getId()==id).findFirst().ifPresent(book -> {
-            book.setTitle(updatedBook.getTitle());
-            book.setAuthor(updatedBook.getAuthor());
-        });
+    public Optional<Book> getBookById(Long id) {
+        return books.stream()
+                .filter(book -> book.getId().equals(id))
+                .findFirst();
     }
-    public void deleteBook(int id) {
-        books.removeIf(book -> book.getId() == id);
+
+    public void updateBook(Book updatedBook) {
+        books.stream()
+                .filter(book -> book.getId().equals(updatedBook.getId()))
+                .findFirst()
+                .ifPresent(book -> {
+                    book.setTitle(updatedBook.getTitle());
+                    book.setAuthor(updatedBook.getAuthor());
+                });
     }
-    
+
+    public void deleteBook(Long id) {
+        books.removeIf(book -> book.getId().equals(id));
+    }
 }
